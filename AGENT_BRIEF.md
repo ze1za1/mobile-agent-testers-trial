@@ -20,11 +20,15 @@ iOS
 
 ## Rules
 - Take a screenshot after EVERY action and look at it before the next one. Number them in order.
-- Never clear app data or reinstall. Never use a real e-mail: use the test address pattern
-  given in your persona (`email`), or `success+<persona>@simulator.amazonses.com`.
+- Never clear app data or reinstall. Never use a real e-mail. For sign-up, use the
+  address in your persona (`email`), or `<persona>@example.com` — all lower case, no
+  `+` tag, no sub-domain — and a password of at least 8 characters. An address like
+  `success+<persona>@simulator.amazonses.com` is an odd-input probe ONLY: use it solely
+  when your goal is testing sign-up validation itself, never as your way in.
 - A blocked step is a finding, not the end of the test. Write it down, then try what a
-  real user would: change ONE thing at a time (another e-mail such as `<persona>@example.com`,
-  all lower case, a longer password, scroll, go back, another button) until you get through.
+  real user would: change ONE thing at a time until you get through. If SIGN-UP fails,
+  your FIRST retry is always `<persona>@example.com` (all lower case) with a password of
+  8+ characters — do that before any other variation (scroll, go back, another button).
 - Before you report that a setting does nothing, leave the screen it changes (back to the
   main screen), open that screen again and look. Many apps read settings only when a screen opens.
 - Budget: about 30 actions, then write the report. Use it: stop earlier only if the app
