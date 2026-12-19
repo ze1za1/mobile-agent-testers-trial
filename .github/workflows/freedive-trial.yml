@@ -1,0 +1,29 @@
+name: freedive-trial
+on: workflow_dispatch
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Freedive APKs
+        run: |
+          curl -fsSL -o Freedive.apk https://github.com/LarryWg/freedive/releases/download/v0.6.2/Freedive.apk
+          curl -fsSL -o Freedive-Control.apk https://github.com/LarryWg/freedive/releases/download/v0.6.2/Freedive-Control.apk
+          ls -la *.apk
+      - name: Emulator install and launch
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r Freedive.apk
+            adb install -r Freedive-Control.apk
+            adb shell pm list packages | grep -i freedive
+            adb shell monkey -p $(adb shell pm list packages | grep -i freedive | head -1 | cut -d: -f2) -c android.intent.category.LAUNCHER 1 || true
+            sleep 8
+            adb exec-out screencap -p > freedive-screen.png
+            adb shell dumpsys window windows | grep -i mCurrentFocus || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: freedive-screen
+          path: freedive-screen.png
