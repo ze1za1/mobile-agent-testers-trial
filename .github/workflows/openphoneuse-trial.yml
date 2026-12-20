@@ -24,8 +24,8 @@ jobs:
           profile: pixel_6
           script: |
             adb install -r OpenPhoneUse.apk
-            adb shell pm list packages | grep -i openphone
-            adb shell monkey -p $(adb shell pm list packages | grep -i openphone | head -1 | cut -d: -f2) -c android.intent.category.LAUNCHER 1 || true
+            adb shell pm list packages -3
+            adb shell monkey -p $(adb shell pm list packages -3 | head -1 | cut -d: -f2) -c android.intent.category.LAUNCHER 1 || true
             sleep 10
             adb exec-out screencap -p > openphoneuse-screen.png
             adb shell dumpsys window windows | grep -i mCurrentFocus || true
