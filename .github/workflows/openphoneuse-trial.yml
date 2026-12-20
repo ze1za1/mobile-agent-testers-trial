@@ -1,0 +1,35 @@
+name: openphoneuse-trial
+on: workflow_dispatch
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download OpenPhoneUse APK
+        run: |
+          curl -fsSL -o OpenPhoneUse.apk https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk
+          curl -fsSL -o OpenPhoneUse.apk.sha256 https://github.com/joungminsung/OpenPhoneUse/releases/download/v0.0.10/OpenPhoneUse.apk.sha256
+          cat OpenPhoneUse.apk.sha256
+          sha256sum OpenPhoneUse.apk
+          ls -la *.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator install and launch
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r OpenPhoneUse.apk
+            adb shell pm list packages | grep -i openphone
+            adb shell monkey -p $(adb shell pm list packages | grep -i openphone | head -1 | cut -d: -f2) -c android.intent.category.LAUNCHER 1 || true
+            sleep 10
+            adb exec-out screencap -p > openphoneuse-screen.png
+            adb shell dumpsys window windows | grep -i mCurrentFocus || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openphoneuse-screen
+          path: openphoneuse-screen.png
